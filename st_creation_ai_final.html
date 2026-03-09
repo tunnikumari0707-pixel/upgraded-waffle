@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ST Creation AI</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#111827;
+color:white;
+margin:0;
+}
+
+header{
+background:#020617;
+padding:15px;
+text-align:center;
+font-size:22px;
+font-weight:bold;
+}
+
+#controls{
+padding:15px;
+background:#020617;
+}
+
+input{
+padding:8px;
+margin:5px;
+border-radius:6px;
+border:none;
+width:280px;
+}
+
+button{
+padding:8px 14px;
+background:#38bdf8;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+#chat{
+padding:15px;
+height:65vh;
+overflow:auto;
+}
+
+.user{
+text-align:right;
+margin:10px;
+}
+
+.ai{
+background:#1e293b;
+padding:10px;
+border-radius:8px;
+margin:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>ST Creation AI 🤖</header>
+
+<div id="controls">
+
+API Key<br>
+<input id="apikey" placeholder="Paste OpenRouter API key"><br>
+
+Custom Model (optional)<br>
+<input id="customModel" placeholder="leave empty for default"><br>
+
+Message<br>
+<input id="message" placeholder="Type message">
+
+<button onclick="send()">Send</button>
+
+</div>
+
+<div id="chat"></div>
+
+<script>
+
+const DEFAULT_MODEL="arcee-ai/trinity-large-preview"
+
+async function send(){
+
+let msg=document.getElementById("message").value
+let api=document.getElementById("apikey").value
+let custom=document.getElementById("customModel").value
+
+let model=custom || DEFAULT_MODEL
+
+let chat=document.getElementById("chat")
+
+chat.innerHTML+=`<div class="user">${msg}</div>`
+
+try{
+
+let res=await fetch(
+"https://openrouter.ai/api/v1/chat/completions",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+api,
+"HTTP-Referer":"http://localhost",
+"X-Title":"ST Creation AI"
+},
+body:JSON.stringify({
+model:model,
+messages:[
+{role:"user",content:msg}
+]
+})
+}
+)
+
+let data=await res.json()
+
+if(data.error){
+
+chat.innerHTML+=`
+<div class="ai">
+Error: ${data.error.message}
+</div>
+`
+
+return
+}
+
+let reply=data.choices[0].message.content
+
+chat.innerHTML+=`
+<div class="ai">
+<b>ST 🤖</b><br>
+${reply}
+</div>
+`
+
+}catch(e){
+
+chat.innerHTML+=`
+<div class="ai">
+Network Error
+</div>
+`
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
